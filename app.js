@@ -856,62 +856,89 @@ initTrackOptions();
 })();
 
 (function initMobileLayoutAndTopNavFix() {
-  const style = document.createElement('style');
-  style.id = 'mobile-overflow-and-topnav-fix';
-  style.textContent = `
-    /* 1. Prevent horizontal scrolling on mobile without breaking sticky/fixed elements */
-    html,
-    body {
-      max-width: 100%;
-      overflow-x: clip;
-    }
+  const styleId = 'mobile-overflow-and-topnav-fix';
+  const existing = document.getElementById(styleId);
+  if (existing) existing.remove();
 
+  const style = document.createElement('style');
+  style.id = styleId;
+  style.textContent = `
     @media (max-width: 720px) {
       html,
-      body,
-      #app,
-      main,
-      .portfolio-wrap,
-      .pages-wrap,
-      section,
-      header {
-        max-width: 100vw;
-        overflow-x: clip;
+      body {
+        max-width: 100% !important;
+        width: 100% !important;
+        overflow-x: clip !important;
+        overscroll-behavior-x: none !important;
       }
 
-      /* 2. Give top menu room so bottom edges aren't clipped & pills don't crowd */
-      header.topbar,
-      .topbar,
-      .nav-links {
-        max-width: calc(100vw - 24px);
-        box-sizing: border-box;
+      body > * {
+        max-width: 100% !important;
       }
 
-      /* Override any rigid max-height/overflow clipping when expanded */
+      /* Prevent bottom clipping & crowding on the expanded top menu */
       .nav-links:not(.js-top-nav-circle),
-      header.topbar:not(.js-top-nav-circle) .nav-links {
+      .js-top-nav-anim:not(.js-top-nav-circle),
+      header .nav-links:not(.js-top-nav-circle),
+      .topbar:not(.js-top-nav-circle) {
         display: flex !important;
         flex-wrap: wrap !important;
         align-items: center !important;
         justify-content: flex-end !important;
         gap: 6px !important;
+        width: auto !important;
+        max-width: calc(100vw - 24px) !important;
         height: auto !important;
+        min-height: 0 !important;
         max-height: none !important;
-        min-height: 44px !important;
-        padding: 6px 8px !important;
+        padding: 8px !important;
         overflow: visible !important;
-        border-radius: 20px !important;
+        border-radius: 18px !important;
+        box-sizing: border-box !important;
       }
 
-      .nav-links:not(.js-top-nav-circle) .nav-pill,
-      .nav-links:not(.js-top-nav-circle) a {
+      .nav-links:not(.js-top-nav-circle) > a,
+      .nav-links:not(.js-top-nav-circle) > button:not(#jsNavRestoreBtn),
+      .js-top-nav-anim:not(.js-top-nav-circle) > a,
+      .js-top-nav-anim:not(.js-top-nav-circle) > button:not(#jsNavRestoreBtn) {
         font-size: 11px !important;
         line-height: 1.2 !important;
         padding: 7px 10px !important;
+        margin: 0 !important;
         white-space: nowrap !important;
-        flex: 0 1 auto !important;
+      }
+
+      /* Keep the minimize button crisp and unclipped */
+      #jsNavMinimizeBtn.js-mini-action {
+        width: 32px !important;
+        height: 32px !important;
+        min-width: 32px !important;
+        padding: 0 !important;
+        font-size: 15px !important;
       }
     }
   `;
-  document.head.appendChild(style);
+
+  (document.head || document.documentElement).appendChild(style);
+
+  // Clamp any element wider than the mobile viewport so nothing causes sideways scroll
+  function clampMobileOverflow() {
+    if (window.innerWidth > 720) return;
+    const vw = document.documentElement.clientWidth;
+    document.querySelectorAll('body *').forEach((el) => {
+      if (el.id === 'jsNavRestoreBtn' || el.id === 'jsDockRestoreBtn') return;
+      const rect = el.getBoundingClientRect();
+      if (rect.width > vw + 1) {
+        el.style.maxWidth = `${vw - 16}px`;
+        el.style.boxSizing = 'border-box';
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', clampMobileOverflow);
+  } else {
+    clampMobileOverflow();
+  }
+  window.addEventListener('resize', clampMobileOverflow);
 })();
