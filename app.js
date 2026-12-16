@@ -57,35 +57,35 @@ const TRACKS = [
   },
   {
     id: 'letitgo',
-    title: 'letitgo* – from NEWERA*',
+    title: 'letitgo*',
     uri: 'spotify:track:5ZgR0a7PfiYUqyCzy9IWAj',
     spotifyUrl: 'https://open.spotify.com/track/5ZgR0a7PfiYUqyCzy9IWAj',
     embedUrl: 'https://open.spotify.com/embed/track/5ZgR0a7PfiYUqyCzy9IWAj?utm_source=generator&theme=0'
   },
   {
     id: 'udd-jaa',
-    title: 'Udd Jaa (feat. AJ Kurano & Genome) – from Bikhra EP',
+    title: 'Udd Jaa',
     uri: 'spotify:track:3OqvQGp3D7nbhiMKBAzu3p',
     spotifyUrl: 'https://open.spotify.com/track/3OqvQGp3D7nbhiMKBAzu3p',
     embedUrl: 'https://open.spotify.com/embed/track/3OqvQGp3D7nbhiMKBAzu3p?utm_source=generator&theme=0'
   },
   {
     id: 'aa-tuu',
-    title: 'Aa Tuu (feat. Veer Kalakaar & AJ Kurano) – from Bikhra EP',
+    title: 'Aa Tuu',
     uri: 'spotify:track:7dC9c3VOZJt14ibK6N9mtu',
     spotifyUrl: 'https://open.spotify.com/track/7dC9c3VOZJt14ibK6N9mtu',
     embedUrl: 'https://open.spotify.com/embed/track/7dC9c3VOZJt14ibK6N9mtu?utm_source=generator&theme=0'
   },
   {
     id: 'cozyness-remix',
-    title: 'cozy(ness) (AJ Kurano Remix) – original by TheKrypt',
+    title: 'cozy(ness) (AJ Kurano Remix)',
     uri: 'spotify:track:6jmBsuk8vzdJgRLJgH1sn5',
     spotifyUrl: 'https://open.spotify.com/track/6jmBsuk8vzdJgRLJgH1sn5',
     embedUrl: 'https://open.spotify.com/embed/track/6jmBsuk8vzdJgRLJgH1sn5?utm_source=generator&theme=0'
   },
   {
     id: 'cozyness-orig',
-    title: 'cozy(ness) (TheKrypt feat. AJ Kurano & Nishchay Joshi)',
+    title: 'cozy(ness)',
     uri: 'spotify:track:6jmBsuk8vzdJgRLJgH1sn5',
     spotifyUrl: 'https://open.spotify.com/track/6jmBsuk8vzdJgRLJgH1sn5',
     embedUrl: 'https://open.spotify.com/embed/track/6jmBsuk8vzdJgRLJgH1sn5?utm_source=generator&theme=0'
