@@ -854,3 +854,64 @@ initTrackOptions();
     window.open(SPOTIFY_LOGIN_TO_ARTIST_URL, '_blank', 'noopener,noreferrer');
   });
 })();
+
+(function initMobileLayoutAndTopNavFix() {
+  const style = document.createElement('style');
+  style.id = 'mobile-overflow-and-topnav-fix';
+  style.textContent = `
+    /* 1. Prevent horizontal scrolling on mobile without breaking sticky/fixed elements */
+    html,
+    body {
+      max-width: 100%;
+      overflow-x: clip;
+    }
+
+    @media (max-width: 720px) {
+      html,
+      body,
+      #app,
+      main,
+      .portfolio-wrap,
+      .pages-wrap,
+      section,
+      header {
+        max-width: 100vw;
+        overflow-x: clip;
+      }
+
+      /* 2. Give top menu room so bottom edges aren't clipped & pills don't crowd */
+      header.topbar,
+      .topbar,
+      .nav-links {
+        max-width: calc(100vw - 24px);
+        box-sizing: border-box;
+      }
+
+      /* Override any rigid max-height/overflow clipping when expanded */
+      .nav-links:not(.js-top-nav-circle),
+      header.topbar:not(.js-top-nav-circle) .nav-links {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        gap: 6px !important;
+        height: auto !important;
+        max-height: none !important;
+        min-height: 44px !important;
+        padding: 6px 8px !important;
+        overflow: visible !important;
+        border-radius: 20px !important;
+      }
+
+      .nav-links:not(.js-top-nav-circle) .nav-pill,
+      .nav-links:not(.js-top-nav-circle) a {
+        font-size: 11px !important;
+        line-height: 1.2 !important;
+        padding: 7px 10px !important;
+        white-space: nowrap !important;
+        flex: 0 1 auto !important;
+      }
+    }
+  `;
+  document.head.appendChild(style);
+})();
