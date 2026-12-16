@@ -855,90 +855,85 @@ initTrackOptions();
   });
 })();
 
-(function initMobileLayoutAndTopNavFix() {
-  const styleId = 'mobile-overflow-and-topnav-fix';
-  const existing = document.getElementById(styleId);
-  if (existing) existing.remove();
+(function fixTopNavClippingAndOverflow() {
+  const isMobile = () => window.innerWidth <= 900;
 
-  const style = document.createElement('style');
-  style.id = styleId;
-  style.textContent = `
-    @media (max-width: 720px) {
-      html,
-      body {
-        max-width: 100% !important;
-        width: 100% !important;
-        overflow-x: clip !important;
-        overscroll-behavior-x: none !important;
-      }
+  // 1. Walk up from the top menu and remove any parent height/overflow clipping
+  const navTarget =
+    document.querySelector('.js-top-nav-anim') ||
+    document.querySelector('.nav-links') ||
+    (document.querySelector('.nav-pill') && document.querySelector('.nav-pill').parentElement) ||
+    document.querySelector('header nav') ||
+    document.querySelector('nav');
 
-      body > * {
-        max-width: 100% !important;
-      }
+  function applyFix() {
+    // Prevent horizontal scroll on root
+    document.documentElement.style.setProperty('overflow-x', 'clip', 'important');
+    document.body.style.setProperty('overflow-x', 'clip', 'important');
+    document.documentElement.style.setProperty('max-width', '100%', 'important');
+    document.body.style.setProperty('max-width', '100%', 'important');
 
-      /* Prevent bottom clipping & crowding on the expanded top menu */
-      .nav-links:not(.js-top-nav-circle),
-      .js-top-nav-anim:not(.js-top-nav-circle),
-      header .nav-links:not(.js-top-nav-circle),
-      .topbar:not(.js-top-nav-circle) {
-        display: flex !important;
-        flex-wrap: wrap !important;
-        align-items: center !important;
-        justify-content: flex-end !important;
-        gap: 6px !important;
-        width: auto !important;
-        max-width: calc(100vw - 24px) !important;
-        height: auto !important;
-        min-height: 0 !important;
-        max-height: none !important;
-        padding: 8px !important;
-        overflow: visible !important;
-        border-radius: 18px !important;
-        box-sizing: border-box !important;
-      }
+    if (!navTarget) return;
 
-      .nav-links:not(.js-top-nav-circle) > a,
-      .nav-links:not(.js-top-nav-circle) > button:not(#jsNavRestoreBtn),
-      .js-top-nav-anim:not(.js-top-nav-circle) > a,
-      .js-top-nav-anim:not(.js-top-nav-circle) > button:not(#jsNavRestoreBtn) {
-        font-size: 11px !important;
-        line-height: 1.2 !important;
-        padding: 7px 10px !important;
-        margin: 0 !important;
-        white-space: nowrap !important;
+    // Unclip every ancestor between navTarget and <body> (e.g. <header>, .topbar, .nav-wrap)
+    let parent = navTarget.parentElement;
+    while (parent && parent !== document.body) {
+      const cs = getComputedStyle(parent);
+      if (cs.overflow === 'hidden' || cs.overflowY === 'hidden' || cs.overflowX === 'hidden') {
+        parent.style.setProperty('overflow', 'visible', 'important');
       }
-
-      /* Keep the minimize button crisp and unclipped */
-      #jsNavMinimizeBtn.js-mini-action {
-        width: 32px !important;
-        height: 32px !important;
-        min-width: 32px !important;
-        padding: 0 !important;
-        font-size: 15px !important;
+      if (cs.height !== 'auto' && parseFloat(cs.height) < 120) {
+        parent.style.setProperty('height', 'auto', 'important');
+        parent.style.setProperty('min-height', cs.height, 'important');
       }
+      parent = parent.parentElement;
     }
-  `;
 
-  (document.head || document.documentElement).appendChild(style);
+    // Style the expanded top menu cleanly on mobile
+    if (isMobile() && !navTarget.classList.contains('js-top-nav-circle')) {
+      navTarget.style.setProperty('display', 'flex', 'important');
+      navTarget.style.setProperty('flex-wrap', 'wrap', 'important');
+      navTarget.style.setProperty('align-items', 'center', 'important');
+      navTarget.style.setProperty('justify-content', 'flex-end', 'important');
+      navTarget.style.setProperty('gap', '6px', 'important');
+      navTarget.style.setProperty('max-width', 'calc(100vw - 24px)', 'important');
+      navTarget.style.setProperty('height', 'auto', 'important');
+      navTarget.style.setProperty('max-height', 'none', 'important');
+      navTarget.style.setProperty('overflow', 'visible', 'important');
+      navTarget.style.setProperty('padding', '8px 10px', 'important');
+      navTarget.style.setProperty('border-radius', '18px', 'important');
+      navTarget.style.setProperty('box-sizing', 'border-box', 'important');
 
-  // Clamp any element wider than the mobile viewport so nothing causes sideways scroll
-  function clampMobileOverflow() {
-    if (window.innerWidth > 720) return;
-    const vw = document.documentElement.clientWidth;
-    document.querySelectorAll('body *').forEach((el) => {
-      if (el.id === 'jsNavRestoreBtn' || el.id === 'jsDockRestoreBtn') return;
-      const rect = el.getBoundingClientRect();
-      if (rect.width > vw + 1) {
-        el.style.maxWidth = `${vw - 16}px`;
-        el.style.boxSizing = 'border-box';
-      }
+      navTarget.querySelectorAll('a, button:not(#jsNavRestoreBtn)').forEach((item) => {
+        if (item.id === 'jsNavMinimizeBtn') {
+          item.style.setProperty('width', '32px', 'important');
+          item.style.setProperty('height', '32px', 'important');
+          item.style.setProperty('min-width', '32px', 'important');
+          item.style.setProperty('padding', '0', 'important');
+          return;
+        }
+        item.style.setProperty('font-size', '11px', 'important');
+        item.style.setProperty('line-height', '1.25', 'important');
+        item.style.setProperty('padding', '6px 10px', 'important');
+        item.style.setProperty('margin', '0', 'important');
+        item.style.setProperty('white-space', 'nowrap', 'important');
+      });
+    } else if (!isMobile() || navTarget.classList.contains('js-top-nav-circle')) {
+      // Clear inline overrides when collapsed into circle or on desktop
+      [
+        'display', 'flex-wrap', 'align-items', 'justify-content', 'gap',
+        'max-width', 'height', 'max-height', 'overflow', 'padding', 'border-radius'
+      ].forEach((prop) => navTarget.style.removeProperty(prop));
+    }
+  }
+
+  // Re-run on load, resize, and whenever the menu opens/closes
+  applyFix();
+  window.addEventListener('resize', applyFix);
+  if (navTarget) {
+    new MutationObserver(applyFix).observe(navTarget, {
+      attributes: true,
+      attributeFilter: ['class']
     });
   }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', clampMobileOverflow);
-  } else {
-    clampMobileOverflow();
-  }
-  window.addEventListener('resize', clampMobileOverflow);
 })();
